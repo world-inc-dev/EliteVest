@@ -1899,9 +1899,9 @@ function showAdminTab(tab){if(!isAdmin())return;const selected=['activations','w
 function joinNow(){try{openAuth('register')}catch(err){console.error('Join now could not open registration',err)}const modal=document.getElementById('authModal');if(modal){modal.classList.add('show');modal.removeAttribute('style');modal.setAttribute('aria-hidden','false');}else{alert('Registration form is unavailable. Please refresh EliteVest and try again.')}}
 function setAuthMode(mode){
  const login=mode==='login',reg=!login;
+ const byId=id=>document.getElementById(id);
  authMode=login?'login':'register';
  const modal=byId('authModal');if(modal)modal.dataset.authMode=authMode;
- const byId=id=>document.getElementById(id);
  const show=(id,visible)=>{const el=byId(id);if(el)el.classList.toggle('hidden',!visible)};
  const put=(id,value)=>{const el=byId(id);if(el)el.textContent=value};
  put('authTitle',login?'Sign in to EliteVest':'Create account');
