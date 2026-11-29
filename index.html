@@ -1804,7 +1804,30 @@ body.ev-member .layout .overview-grid{
 
 <div class="modal-bg" id="packageModal" role="dialog" aria-modal="true" aria-labelledby="packageModalTitle"><div class="modal"><div class="modal-head"><div><div class="eyebrow">Package details</div><h2 id="packageModalTitle">Package</h2></div><button class="close" onclick="closeModal('packageModal')">×</button></div><div id="packageDetails"></div><form id="paymentForm" class="form"><div class="field" id="paymentProviderField"><label for="paymentProvider">Mobile money network</label><select id="paymentProvider" required><option value="mtn">MTN Mobile Money</option><option value="airtel">Airtel Money</option></select></div><div class="field" id="paymentPhoneField"><label for="paymentPhone">Mobile money phone</label><input id="paymentPhone" type="tel" required placeholder="07XXXXXXXX"></div><button class="btn gold" id="payButton" type="submit">Request payment</button><p id="paymentMessage" class="muted small" aria-live="polite"></p></form></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+async function ensureSupabaseLibrary(){
+  if(window.supabase?.createClient)return;
+  const sources=[
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+    "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"
+  ];
+  let lastError;
+  for(const src of sources){
+    try{
+      await new Promise((resolve,reject)=>{
+        const script=document.createElement("script");
+        script.src=src;
+        script.async=true;
+        script.onload=()=>window.supabase?.createClient?resolve():reject(new Error("Supabase library loaded without its client API"));
+        script.onerror=()=>reject(new Error("Could not load Supabase library from "+src));
+        document.head.appendChild(script);
+      });
+      return;
+    }catch(error){lastError=error;}
+  }
+  throw lastError||new Error("Supabase library could not be loaded");
+}
+</script>
 <script>
 'use strict';
 const SUPABASE_URL='https://xasbwwafhgcrnlmyaziw.supabase.co';
@@ -1960,7 +1983,7 @@ function showInstallInstructions(){
 }
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA service worker registration failed',err)))}
 
-async function initialize(){try{if(!window.supabase?.createClient)throw new Error('Supabase library did not load');sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});$('backendStatus').textContent='Connected';await loadPackages();const {data,error}=await sb.auth.getSession();if(error)throw error;session=data.session;user=session?.user||null;syncLandingMode();if(user?.user_metadata?.preferred_currency&&$('displayCurrency').querySelector('option[value="'+user.user_metadata.preferred_currency+'"]')){displayCurrency=user.user_metadata.preferred_currency;localStorage.setItem(CURRENCY_KEY,displayCurrency);}if(user?.user_metadata?.country_code)localStorage.setItem('elitevest_country',user.user_metadata.country_code);await loadData();sb.auth.onAuthStateChange((_event,s)=>{session=s;user=s?.user||null;syncLandingMode();if(user?.user_metadata?.preferred_currency&&$('displayCurrency').querySelector('option[value="'+user.user_metadata.preferred_currency+'"]')){displayCurrency=user.user_metadata.preferred_currency;localStorage.setItem(CURRENCY_KEY,displayCurrency);}if(user?.user_metadata?.country_code)localStorage.setItem('elitevest_country',user.user_metadata.country_code);setTimeout(loadData,0)});}catch(e){console.error(e);$('backendStatus').textContent='Connection error';toast(e.message||'Could not connect to Supabase')}} 
+async function initialize(){try{await ensureSupabaseLibrary();if(!window.supabase?.createClient)throw new Error('Supabase library did not load');sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});$('backendStatus').textContent='Connected';await loadPackages();const {data,error}=await sb.auth.getSession();if(error)throw error;session=data.session;user=session?.user||null;syncLandingMode();if(user?.user_metadata?.preferred_currency&&$('displayCurrency').querySelector('option[value="'+user.user_metadata.preferred_currency+'"]')){displayCurrency=user.user_metadata.preferred_currency;localStorage.setItem(CURRENCY_KEY,displayCurrency);}if(user?.user_metadata?.country_code)localStorage.setItem('elitevest_country',user.user_metadata.country_code);await loadData();sb.auth.onAuthStateChange((_event,s)=>{session=s;user=s?.user||null;syncLandingMode();if(user?.user_metadata?.preferred_currency&&$('displayCurrency').querySelector('option[value="'+user.user_metadata.preferred_currency+'"]')){displayCurrency=user.user_metadata.preferred_currency;localStorage.setItem(CURRENCY_KEY,displayCurrency);}if(user?.user_metadata?.country_code)localStorage.setItem('elitevest_country',user.user_metadata.country_code);setTimeout(loadData,0)});}catch(e){console.error(e);$('backendStatus').textContent='Connection error';toast(e.message||'Could not connect to Supabase')}} 
 setAuthMode('register');renderAccount();initialize();loadDisplayRates();
 </script>
 </body>
