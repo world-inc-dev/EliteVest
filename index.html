@@ -1663,11 +1663,29 @@ body.ev-member .layout .overview-grid{
 <style id="ev-homepage-join-only">body.ev-public #installAppBtn{display:none!important}body.ev-public #loginTop{display:inline-flex!important}body.ev-public .ev-public-actions{display:flex!important}body.ev-public #joinTop{display:inline-flex!important}
 .admin-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 </style>
+
+<style id="elitevest-auth-mode-visibility">
+/* Keep the selected authentication mode deterministic on every entry point. */
+#authModal[data-auth-mode="login"] #nameField,
+#authModal[data-auth-mode="login"] #usernameField,
+#authModal[data-auth-mode="login"] #phoneField,
+#authModal[data-auth-mode="login"] #confirmPasswordField,
+#authModal[data-auth-mode="login"] #countryField,
+#authModal[data-auth-mode="login"] #currencyField{display:none!important}
+#authModal[data-auth-mode="login"] #emailField{display:grid!important}
+#authModal[data-auth-mode="register"] #emailField{display:none!important}
+#authModal[data-auth-mode="register"] #nameField,
+#authModal[data-auth-mode="register"] #usernameField,
+#authModal[data-auth-mode="register"] #phoneField,
+#authModal[data-auth-mode="register"] #confirmPasswordField,
+#authModal[data-auth-mode="register"] #countryField,
+#authModal[data-auth-mode="register"] #currencyField{display:grid!important}
+</style>
 </head>
 <body class="ev-public">
 <header>
   <div class="brand"><div class="logo">E</div><div><strong>ELITEVEST</strong><small>INVEST TODAY · GROW TOMORROW</small></div></div>
-  <div class="actions"><button class="btn gold" id="installAppBtn" type="button" onclick="installEliteVest()">Install App</button><div class="member-chip hidden" id="memberChip"><span class="member-avatar" id="memberAvatar">M</span><span class="member-identity"><small>MEMBER ACCOUNT</small><strong id="memberUsername">Member</strong></span></div><button type="button" class="btn" id="loginTop" onclick="(function(){var m=document.getElementById('authModal');if(!m)return;m.classList.add('show');m.style.setProperty('display','flex','important');m.setAttribute('aria-hidden','false');try{setAuthMode('login')}catch(e){console.error(e)}})()">Sign in</button><button type="button" class="btn gold" id="joinTop" onclick="(function(){var m=document.getElementById('authModal');if(!m)return;m.classList.add('show');m.style.setProperty('display','flex','important');m.setAttribute('aria-hidden','false');try{setAuthMode('register')}catch(e){console.error(e)}})()">Join now</button><button class="btn hidden" id="logoutTop" onclick="signOut()">Sign out</button></div>
+  <div class="actions"><button class="btn gold" id="installAppBtn" type="button" onclick="installEliteVest()">Install App</button><div class="member-chip hidden" id="memberChip"><span class="member-avatar" id="memberAvatar">M</span><span class="member-identity"><small>MEMBER ACCOUNT</small><strong id="memberUsername">Member</strong></span></div><button type="button" class="btn" id="loginTop" onclick="openAuth('login')">Sign in</button><button type="button" class="btn gold" id="joinTop" onclick="openAuth('register')">Join now</button><button class="btn hidden" id="logoutTop" onclick="signOut()">Sign out</button></div>
 </header>
 
 <section id="elitevest-public-home" aria-label="EliteVest public homepage">
@@ -1681,8 +1699,8 @@ body.ev-member .layout .overview-grid{
         <h1>Build your financial journey with <span>clarity.</span></h1>
         <p class="ev-lead">Explore available packages, review their terms, and manage your activity from one convenient online platform.</p>
         <div class="ev-public-actions">
-          <button type="button" class="btn gold" onclick="(function(){var m=document.getElementById('authModal');if(!m)return;m.classList.add('show');m.style.setProperty('display','flex','important');m.setAttribute('aria-hidden','false');try{setAuthMode('register')}catch(e){console.error(e)}})()">Create your account <span aria-hidden="true">→</span></button>
-          <button type="button" class="btn ev-outline-btn" onclick="(function(){var m=document.getElementById('authModal');if(!m)return;m.classList.add('show');m.style.setProperty('display','flex','important');m.setAttribute('aria-hidden','false');try{setAuthMode('login')}catch(e){console.error(e)}})()">Sign in</button>
+          <button type="button" class="btn gold" onclick="openAuth('register')">Create your account <span aria-hidden="true">→</span></button>
+          <button type="button" class="btn ev-outline-btn" onclick="openAuth('login')">Sign in</button>
         </div>
         <div class="ev-disclaimer-line"><span aria-hidden="true">✓</span> Review the terms and risks before making a financial decision.</div>
       </div>
@@ -1882,6 +1900,7 @@ function joinNow(){try{openAuth('register')}catch(err){console.error('Join now c
 function setAuthMode(mode){
  const login=mode==='login',reg=!login;
  authMode=login?'login':'register';
+ const modal=byId('authModal');if(modal)modal.dataset.authMode=authMode;
  const byId=id=>document.getElementById(id);
  const show=(id,visible)=>{const el=byId(id);if(el)el.classList.toggle('hidden',!visible)};
  const put=(id,value)=>{const el=byId(id);if(el)el.textContent=value};
@@ -1893,6 +1912,7 @@ function setAuthMode(mode){
  const email=byId('emailField');if(email)email.setAttribute('aria-hidden',String(!login));
  const identifier=byId('authEmail');
  if(identifier){
+   identifier.setAttribute('aria-hidden',String(!login));
    identifier.tabIndex=login?0:-1;
    identifier.type=login?'text':'email';
    identifier.required=login;
