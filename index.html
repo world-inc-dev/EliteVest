@@ -1667,7 +1667,7 @@ body.ev-member .layout .overview-grid{
 <body class="ev-public">
 <header>
   <div class="brand"><div class="logo">E</div><div><strong>ELITEVEST</strong><small>INVEST TODAY · GROW TOMORROW</small></div></div>
-  <div class="actions"><button class="btn gold" id="installAppBtn" type="button" onclick="installEliteVest()">Install App</button><div class="member-chip hidden" id="memberChip"><span class="member-avatar" id="memberAvatar">M</span><span class="member-identity"><small>MEMBER ACCOUNT</small><strong id="memberUsername">Member</strong></span></div><button class="btn" id="loginTop" onclick="openAuth('login')">Sign in</button><button type="button" class="btn gold" id="joinTop" onclick="joinNow()">Join now</button><button class="btn hidden" id="logoutTop" onclick="signOut()">Sign out</button></div>
+  <div class="actions"><button class="btn gold" id="installAppBtn" type="button" onclick="installEliteVest()">Install App</button><div class="member-chip hidden" id="memberChip"><span class="member-avatar" id="memberAvatar">M</span><span class="member-identity"><small>MEMBER ACCOUNT</small><strong id="memberUsername">Member</strong></span></div><button type="button" class="btn" id="loginTop" onclick="(function(){var m=document.getElementById('authModal');if(!m)return;m.classList.add('show');m.style.setProperty('display','flex','important');m.setAttribute('aria-hidden','false');try{setAuthMode('login')}catch(e){console.error(e)}})()">Sign in</button><button type="button" class="btn gold" id="joinTop" onclick="(function(){var m=document.getElementById('authModal');if(!m)return;m.classList.add('show');m.style.setProperty('display','flex','important');m.setAttribute('aria-hidden','false');try{setAuthMode('register')}catch(e){console.error(e)}})()">Join now</button><button class="btn hidden" id="logoutTop" onclick="signOut()">Sign out</button></div>
 </header>
 
 <section id="elitevest-public-home" aria-label="EliteVest public homepage">
@@ -1681,8 +1681,8 @@ body.ev-member .layout .overview-grid{
         <h1>Build your financial journey with <span>clarity.</span></h1>
         <p class="ev-lead">Explore available packages, review their terms, and manage your activity from one convenient online platform.</p>
         <div class="ev-public-actions">
-          <button class="btn gold" onclick="openAuth('register')">Create your account <span aria-hidden="true">→</span></button>
-          <button class="btn ev-outline-btn" onclick="openAuth('login')">Sign in</button>
+          <button type="button" class="btn gold" onclick="(function(){var m=document.getElementById('authModal');if(!m)return;m.classList.add('show');m.style.setProperty('display','flex','important');m.setAttribute('aria-hidden','false');try{setAuthMode('register')}catch(e){console.error(e)}})()">Create your account <span aria-hidden="true">→</span></button>
+          <button type="button" class="btn ev-outline-btn" onclick="(function(){var m=document.getElementById('authModal');if(!m)return;m.classList.add('show');m.style.setProperty('display','flex','important');m.setAttribute('aria-hidden','false');try{setAuthMode('login')}catch(e){console.error(e)}})()">Sign in</button>
         </div>
         <div class="ev-disclaimer-line"><span aria-hidden="true">✓</span> Review the terms and risks before making a financial decision.</div>
       </div>
