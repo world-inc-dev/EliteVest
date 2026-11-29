@@ -1879,27 +1879,44 @@ function syncLandingMode(){document.body.classList.toggle('ev-public',!user);doc
 function showPage(name){if(name==='admin'&&!isAdmin()){toast('Admin access restricted.');name='home'}document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='admin'){renderAdmin();showAdminTab('activations')}}
 function showAdminTab(tab){if(!isAdmin())return;const selected=['activations','withdrawals','users'].includes(tab)?tab:'activations';['activations','withdrawals','users'].forEach(name=>{$('admin-'+name+'-panel').classList.toggle('hidden',name!==selected);$('admin'+name.charAt(0).toUpperCase()+name.slice(1)+'Tab').classList.toggle('active',name===selected)});if(selected==='activations')loadAdminActivations();else if(selected==='withdrawals')loadAdminWithdrawals();else loadAdminUsers()}
 function joinNow(){try{openAuth('register')}catch(err){console.error('Join now could not open registration',err)}const modal=document.getElementById('authModal');if(modal){modal.classList.add('show');modal.removeAttribute('style');modal.setAttribute('aria-hidden','false');}else{alert('Registration form is unavailable. Please refresh EliteVest and try again.')}}
+function setAuthMode(mode){
+ const login=mode==='login',reg=!login;
+ authMode=login?'login':'register';
+ const byId=id=>document.getElementById(id);
+ const show=(id,visible)=>{const el=byId(id);if(el)el.classList.toggle('hidden',!visible)};
+ const put=(id,value)=>{const el=byId(id);if(el)el.textContent=value};
+ put('authTitle',login?'Sign in to EliteVest':'Create account');
+ put('authSubmit',login?'Sign in':'Create account');
+ show('nameField',reg);show('usernameField',reg);show('phoneField',reg);
+ show('emailField',login);show('confirmPasswordField',reg);
+ show('countryField',reg);show('currencyField',reg);
+ const email=byId('emailField');if(email)email.setAttribute('aria-hidden',String(!login));
+ const identifier=byId('authEmail');
+ if(identifier){
+   identifier.tabIndex=login?0:-1;
+   identifier.type=login?'text':'email';
+   identifier.required=login;
+   identifier.placeholder=login?'Username':'Internal account identifier';
+   identifier.autocomplete=login?'username':'email';
+   const label=identifier.parentElement?.querySelector('label');
+   if(label)label.textContent=login?'Username':'Internal account identifier';
+ }
+ ['authName','authUsername','authPhone','authConfirmPassword'].forEach(id=>{const el=byId(id);if(el)el.required=reg});
+ const pass=byId('authPassword');if(pass){pass.required=true;pass.minLength=reg?8:0;pass.autocomplete=login?'current-password':'new-password'}
+ const status=byId('usernameStatus');if(status&&login)status.textContent='Enter your username and password.';
+ const registerTab=byId('tabRegister'),loginTab=byId('tabLogin');
+ if(registerTab)registerTab.classList.toggle('active',reg);
+ if(loginTab)loginTab.classList.toggle('active',login);
+ if(reg){try{if(typeof syncCountryPhoneCode==='function')syncCountryPhoneCode()}catch(error){console.warn('Phone field setup skipped',error)}}
+}
 function openAuth(mode='register'){
  const modal=document.getElementById('authModal');
  if(!modal){console.error('EliteVest auth modal is missing');alert('The account form could not load. Please refresh the page.');return}
- const login=mode==='login';
- try{setAuthMode(login?'login':'register')}catch(err){
-   console.error('Could not initialise auth form',err);
-   const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
-   put('authTitle',login?'Sign in to EliteVest':'Create account');
-   put('authSubmit',login?'Sign in':'Create account');
-   ['nameField','usernameField','phoneField','confirmPasswordField','countryField','currencyField'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('hidden',login)});
-   const email=document.getElementById('emailField');if(email)email.classList.toggle('hidden',!login);
-   ['authName','authUsername','authPhone','authConfirmPassword'].forEach(id=>{const el=document.getElementById(id);if(el)el.required=!login});
-   const identifier=document.getElementById('authEmail');if(identifier){identifier.type=login?'text':'email';identifier.required=login;identifier.placeholder=login?'Username':'Internal account identifier';identifier.autocomplete=login?'username':'email';}
-   const pass=document.getElementById('authPassword');if(pass){pass.minLength=login?0:8;pass.autocomplete=login?'current-password':'new-password'}
-   const regTab=document.getElementById('tabRegister'),loginTab=document.getElementById('tabLogin');if(regTab)regTab.classList.toggle('active',!login);if(loginTab)loginTab.classList.toggle('active',login);
- }
+ setAuthMode(mode==='login'?'login':'register');
  modal.classList.add('show');
- modal.removeAttribute('style');
+ modal.style.setProperty('display','flex','important');
  modal.setAttribute('aria-hidden','false');
 }
-function setAuthMode(mode){authMode=mode;const reg=mode==='register';$('authTitle').textContent=reg?'Create account':'Sign in to EliteVest';$('authSubmit').textContent=reg?'Create account':'Sign in';$('nameField').classList.toggle('hidden',!reg);$('usernameField').classList.toggle('hidden',!reg);$('phoneField').classList.toggle('hidden',!reg);const emailField=$('emailField');emailField.classList.toggle('hidden',reg);emailField.setAttribute('aria-hidden',String(reg));$('authEmail').tabIndex=reg?-1:0;$('confirmPasswordField').classList.toggle('hidden',!reg);$('authName').required=reg;$('authUsername').required=reg;$('authPhone').required=reg;$('authConfirmPassword').required=reg;if(!reg){$('usernameStatus').textContent='Enter your username and password.';$('usernameStatus').dataset.state='';$('authEmail').type='text';$('authEmail').placeholder='Username';$('authEmail').autocomplete='username';$('authEmail').required=true;$('authEmail').previousElementSibling.textContent='Username';}else{$('authEmail').type='email';$('authEmail').required=false;$('authEmail').autocomplete='email';$('authEmail').previousElementSibling.textContent='Internal account identifier';checkUsernameAvailability();}syncCountryPhoneCode();$('authPassword').minLength=reg?8:0;$('authPassword').autocomplete=reg?'new-password':'current-password';$('countryField').classList.toggle('hidden',!reg);$('currencyField').classList.toggle('hidden',!reg);$('tabRegister').classList.toggle('active',reg);$('tabLogin').classList.toggle('active',!reg)}
 let usernameCheckTimer=null,usernameCheckSequence=0,usernameAvailable=false,usernameCheckedValue='';
 function cleanUsername(value){return String(value||'').trim().toLowerCase()}
 function usernameFormatValid(value){return /^[a-z][a-z0-9._-]{2,19}$/.test(value)&&!/[._-]$/.test(value)}
