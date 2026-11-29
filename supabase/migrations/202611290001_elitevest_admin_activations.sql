@@ -93,9 +93,9 @@ BEGIN
   END IF;
 
   UPDATE public.ev_payment_orders
-  SET status = 'failed', updated_at = now()
+  SET status = 'cancelled', updated_at = now()
   WHERE id = p_payment_order_id AND status = 'pending';
-  RETURN 'Activation request rejected. No wallet credit or package activation was made.';
+  RETURN 'Activation request cancelled. No package was activated and no refund was processed.';
 END;
 $$;
 
