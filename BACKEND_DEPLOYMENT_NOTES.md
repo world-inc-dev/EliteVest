@@ -1,25 +1,26 @@
-# EliteVest backend completion checklist
+# EliteVest manual payment and activation checklist
 
-This file is a deployment checklist, not a statement that live payments are enabled.
+## Customer payment flow
+- Customers choose a package and select MTN Mobile Money or Airtel Money.
+- The payment instructions show one recipient for both networks:
+  - Recipient number: +256 763 971 955 (local format: 0763971955)
+  - Recipient name: BRIAN
+- Customers send the exact package amount using their own mobile-money app, then submit their payer phone number and transaction reference on EliteVest.
+- The request is recorded as pending verification. Submitting a reference does not confirm receipt or activate a package.
 
-## Current frontend behavior
-- The browser calls the Supabase Edge Function `initiate-elitevest-payment`.
-- Package payment is disabled when the selected package has no database ID.
-- The UI says package activation must wait for a verified successful-payment webhook.
-- Withdrawals are still preview-only in `index.html`.
+## Administrator verification
+1. Open the Admin > Activations panel.
+2. Check the incoming transaction in the receiving MTN/Airtel wallet independently.
+3. Match the amount, network, payer phone and customer transaction reference.
+4. Approve only after the funds are actually received; otherwise reject the request.
+5. Keep approval restricted to authorized administrators and rely on the server-side `ev_admin_review_activation` RPC for status changes.
 
-## Do not enable live deposits until all checks pass
-1. Confirm the actual PesaJet API key and webhook secret are configured as Supabase Edge Function secrets. Never place either value in `index.html`, GitHub, logs, or chat.
-2. Confirm `initiate-elitevest-payment` uses the authenticated Supabase user from the verified bearer token, loads the package amount from the database (never trusts a browser-supplied amount), creates a unique server-side reference, and stores a pending payment order before calling PesaJet.
-3. Confirm the PesaJet webhook validates `X-Webhook-Signature` with the official PesaJet SDK against the exact webhook payload format. Invalid signatures must be rejected.
-4. On a verified `payment.completed` event, compare the provider transaction ID, merchant reference, currency, and amount with the pending order. Only then mark it paid and activate the package.
-5. Make webhook handling idempotent: a repeated event must never activate twice or credit the wallet twice.
-6. Protect all database tables with Row Level Security. Users must not be able to update their own balance, payment status, package activation, referral commission, or withdrawal status directly.
-7. Keep withdrawals disabled until a server-side request flow, admin authorization, balance reservation, provider payout result verification, and duplicate-payout protection are implemented and tested.
+## Security and operational checks
+- The customer submission uses the Supabase RPC `ev_create_manual_activation_request`; do not accept payment status or package activation directly from browser input.
+- Keep Row Level Security enabled. Users must not be able to edit payment status, balances, package activations, commissions or withdrawal status directly.
+- Never request or store a customer's mobile-money PIN or one-time code.
+- Do not describe a submitted transaction reference as proof of settlement.
+- Test a pending request, duplicate reference handling, admin approval, admin rejection and unauthorized access before accepting live customer payments.
 
-## PesaJet SDK reference
-The published PesaJet SDK quickstart describes the client, `payments.create`, `payment.completed`, and HMAC-SHA256 webhook verification:
-https://www.npmjs.com/package/@pesajet/sdk
-
-## Important deployment limitation
-Adding files to GitHub does not deploy Supabase Edge Functions or database migrations. Those must be deployed to the Supabase project and tested there. Do not accept live customer money until the checklist is verified end-to-end.
+## Deployment note
+The frontend is hosted from the GitHub repository. Supabase RPC functions and database migrations are deployed separately; changing `index.html` does not deploy database changes.
