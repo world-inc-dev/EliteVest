@@ -1844,7 +1844,27 @@ body.ev-member .layout .overview-grid{
 </nav>
 </div>
 
-<div class="modal-bg" id="packageModal" role="dialog" aria-modal="true" aria-labelledby="packageModalTitle"><div class="modal"><div class="modal-head"><div><div class="eyebrow">Package details</div><h2 id="packageModalTitle">Package</h2></div><button class="close" onclick="closeModal('packageModal')">×</button></div><div id="packageDetails"></div><form id="paymentForm" class="form"><div class="field" id="paymentProviderField"><label for="paymentProvider">Which network will you use?</label><select id="paymentProvider" required><option value="mtn">MTN Mobile Money</option><option value="airtel">Airtel Money</option></select></div><div class="card" id="manualWalletDetails" style="padding:14px;background:#edf8fa;border:1px solid #c8e7ec"><div class="label">Send the exact package amount to this wallet</div><div style="font-size:21px;font-weight:850;letter-spacing:.4px;margin:8px 0;color:#075d70">+256 763 971 955</div><div style="font-weight:750;color:#172b42">BRIAN</div><p class="muted small" style="margin:8px 0 0">The same recipient number is used for MTN and Airtel. Confirm the recipient name and amount in your mobile-money app. Make the transfer first, then enter the transaction reference below. Do not submit until your payment is complete.</p></div><div class="field" id="paymentPhoneField"><label for="paymentPhone">Your mobile money number</label><input id="paymentPhone" type="tel" required placeholder="07XXXXXXXX"></div><div class="field"><label for="paymentReference">Mobile money transaction reference</label><input id="paymentReference" type="text" required minlength="4" maxlength="80" pattern="[A-Za-z0-9-]{4,80}" autocomplete="off" placeholder="Enter the receipt / transaction ID"></div><button class="btn gold" id="payButton" type="submit">Submit payment for verification</button><p id="paymentMessage" class="muted small" aria-live="polite"></p></form></div></div>
+<div class="modal-bg" id="packageModal" role="dialog" aria-modal="true" aria-labelledby="packageModalTitle"><div class="modal"><div class="modal-head"><div><div class="eyebrow">Package details</div><h2 id="packageModalTitle">Package</h2></div><button class="close" onclick="closeModal('packageModal')">×</button></div><div id="packageDetails"></div><form id="paymentForm" class="form"><div class="field" id="paymentProviderField"><label for="paymentProvider">Which network will you use?</label><select id="paymentProvider" required><option value="mtn">MTN Mobile Money</option><option value="airtel">Airtel Money</option></select></div><div class="card" id="manualWalletDetails" style="padding:15px;background:#f4fbfc;border:1px solid #c8e7ec">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+    <div><div class="label">PAY TO</div><div style="font-size:23px;font-weight:850;letter-spacing:.3px;margin:5px 0;color:#075d70">0763 971 955</div><div style="font-weight:800;color:#172b42">BRIAN</div></div>
+    <span class="status">MANUAL PAYMENT</span>
+  </div>
+  <div style="height:1px;background:#d7e9ed;margin:13px 0"></div>
+  <div style="font-size:12px;font-weight:800;color:#263b50;margin-bottom:9px">HOW TO SEND</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div style="padding:11px;border:1px solid #d9e9ed;border-radius:11px;background:#fff">
+      <div style="font-size:12px;font-weight:850;color:#087f8c">MTN MOMO</div>
+      <div style="font-size:20px;font-weight:850;margin:7px 0;color:#172b42">*165#</div>
+      <div style="font-size:11px;line-height:1.55;color:#526477">Dial → Send Money → enter 0763971955 → amount → confirm details.</div>
+    </div>
+    <div style="padding:11px;border:1px solid #d9e9ed;border-radius:11px;background:#fff">
+      <div style="font-size:12px;font-weight:850;color:#087f8c">AIRTEL MONEY</div>
+      <div style="font-size:20px;font-weight:850;margin:7px 0;color:#172b42">*185*1#</div>
+      <div style="font-size:11px;line-height:1.55;color:#526477">Dial → follow Send Money prompts → enter 0763971955 → amount → confirm details.</div>
+    </div>
+  </div>
+  <div style="margin-top:11px;padding:10px 11px;border-radius:9px;background:#fff7e8;color:#71501c;font-size:11px;line-height:1.5"><strong>Before confirming:</strong> check the name is BRIAN, the number and amount are correct. Never share your PIN.</div>
+</div><div class="field" id="paymentPhoneField"><label for="paymentPhone">Your mobile money number</label><input id="paymentPhone" type="tel" required placeholder="07XXXXXXXX"></div><div class="field"><label for="paymentReference">Mobile money transaction reference</label><input id="paymentReference" type="text" required minlength="4" maxlength="80" pattern="[A-Za-z0-9-]{4,80}" autocomplete="off" placeholder="Enter the receipt / transaction ID"></div><button class="btn gold" id="payButton" type="submit">Submit payment for verification</button><p id="paymentMessage" class="muted small" aria-live="polite"></p></form></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 async function ensureSupabaseLibrary(){
